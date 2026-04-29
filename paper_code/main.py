@@ -30,8 +30,8 @@ class Args:
     def __init__(self):
         # 命令行参数解析
         parser = argparse.ArgumentParser(description='Reinforcement Learning Algo')
-        parser.add_argument('-a', '--algorithm', type=str, default='DIPO-Repo',
-                            choices=['MATD3', 'CG-MATD3', 'SHAQ', 'SQDDPG', 'DIPO-Repo'],
+        parser.add_argument('-a', '--algorithm', type=str, default='DIPO',
+                            choices=['MATD3', 'CG-MATD3', 'SHAQ', 'SQDDPG', 'DIPO'],
                             help='Algorithm to use')
         parser.add_argument('-l', '--use_lstm', type=int, default=0,
                             help='Use LSTM (1 for True, 0 for False)')
@@ -85,7 +85,7 @@ class Args:
         self.use_lstm = bool(args.use_lstm)
         self.sequential_sample = bool(args.sequential)
 
-        valid_algos = ['MATD3', 'CG-MATD3', 'SHAQ', 'SQDDPG', 'DIPO-Repo']
+        valid_algos = ['MATD3', 'CG-MATD3', 'SHAQ', 'SQDDPG', 'DIPO']
         for arg in sys.argv:
             clean_arg = arg.lstrip('-')
             if clean_arg in valid_algos:
@@ -171,7 +171,7 @@ def get_agent_class(algorithm: str):
         "CG-MATD3": CooperativeGameAgent,
         "SHAQ": SHAQAgent,
         "SQDDPG": SQDDPGAgent,
-        "DIPO-Repo": DIPORepoAgent,
+        "DIPO": DIPORepoAgent,
     }
     if algorithm not in agent_map:
         raise ValueError(f"无效算法，请从 {list(agent_map.keys())} 中选择")
@@ -330,7 +330,7 @@ def main():
         if os.path.exists(model_files['actor'] + '.pt'):
             multi_agent[i].load_model(model_files['actor'], model_files['critic'], model_files['alliance'])
 
-            if args.algorithm in ["DIPO-Repo"]:
+            if args.algorithm in ["DIPO"]:
                 multi_agent[i].load_experience(paths['model'] + f'experience_{i}.npy')
             
     # 训练循环
@@ -347,7 +347,7 @@ def main():
                 # SQDDPG shared net reset
                 if i == 0: 
                      agent.global_network.reset_lstm_state(batch_size=1)
-            elif args.algorithm in ["DIPO-Repo"]:
+            elif args.algorithm in ["DIPO"]:
                 if hasattr(agent.actor, 'reset_lstm_state'):
                     agent.actor.reset_lstm_state(batch_size=1)
             else:
@@ -550,7 +550,7 @@ def main():
                         f"{paths['model']}actor_{i}",
                         f"{paths['model']}critic_{i}"
                     )
-                elif args.algorithm in ["DIPO-Repo"]:
+                elif args.algorithm in ["DIPO"]:
                     multi_agent[i].save_model(
                         f"{paths['model']}actor_{i}",
                         f"{paths['model']}critic_{i}"
